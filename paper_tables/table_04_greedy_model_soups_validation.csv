@@ -1,0 +1,7 @@
+architecture,method,evaluation,n_validation_slides,n_seeds,seed_1_auc,seed_2_auc,seed_3_auc,mean_auc,sample_sd,mean_delta_vs_best_single,soup_selected_indices_by_seed,soup_number_selected_by_seed
+CLAM,Best single candidate,validation only,54,3,0.7940340909090909,0.7826704545454546,0.8025568181818182,0.7930871212121212,0.009976944841716613,0.0,,
+CLAM,Greedy model soup,validation only,54,3,0.796875,0.7826704545454546,0.8025568181818182,0.7940340909090909,0.010243043396204514,0.0009469696969697239,"seed 1: [1, 4, 3]; seed 2: [1]; seed 3: [1]",seed 1: 3; seed 2: 1; seed 3: 1
+DSMIL,Best single candidate,validation only,54,3,0.5838068181818181,0.5170454545454546,0.609375,0.5700757575757576,0.04767171865987446,0.0,,
+DSMIL,Greedy model soup,validation only,54,3,0.5838068181818181,0.5170454545454546,0.609375,0.5700757575757576,0.04767171865987446,0.0,seed 1: [4]; seed 2: [1]; seed 3: [4],seed 1: 1; seed 2: 1; seed 3: 1
+ABMIL,Best single candidate,validation only,54,3,0.6221590909090909,0.5127840909090908,0.6079545454545454,0.5809659090909091,0.05947278811209755,0.0,,
+ABMIL,Greedy model soup,validation only,54,3,0.6221590909090909,0.5127840909090908,0.6079545454545454,0.5809659090909091,0.05947278811209755,0.0,seed 1: [2]; seed 2: [1]; seed 3: [1],seed 1: 1; seed 2: 1; seed 3: 1
