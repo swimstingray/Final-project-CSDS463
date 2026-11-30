@@ -32,9 +32,9 @@ This repository contains the original reproduction and subsequent extensions of 
 | Held-out test | 128 | Report primary standalone/TIES/stability-aware results |
 | **Total** | **397** | |
 
-The original training collection was split 80/20 with stratification and \`random_state=42\`; the source dataset's separately named validation collection was reserved as the project's test split. Preprocessing and split checks established **slide-file** disjointness, **not patient-level** independence. The held-out test set contains **46 positive and 82 negative slides**; the validation split contains **22 positive and 32 negative slides**.
+The original training collection was split 80/20 with stratification and `random_state=42`; the source dataset's separately named validation collection was reserved as the project's test split. Preprocessing and split checks established **slide-file** disjointness, **not patient-level** independence. The held-out test set contains **46 positive and 82 negative slides**; the validation split contains **22 positive and 32 negative slides**.
 
-Key preparation scripts: [\`feature_extract.py\`](feature_extract.py), [\`con_H5-cv.py\`](con_H5-cv.py), [\`Dataset_verify.py\`](Dataset_verify.py), and [\`check_slide.py\`](check_slide.py).
+Key preparation scripts: [`feature_extract.py`](feature_extract.py), [`con_H5-cv.py`](con_H5-cv.py), [`Dataset_verify.py`](Dataset_verify.py), and [`check_slide.py`](check_slide.py).
 
 ## Experiments and methodology
 
@@ -52,17 +52,17 @@ For each architecture and seed **1, 2, 3**, five candidate models were generated
 
 Selection score:
 
-\`\`\`text
+```text
 S_i = μ_i − λ σ_i
-\`\`\`
+```
 
-Here \`μ_i\` is mean or checkpoint-weighted mean early validation ROC AUC for candidate \`i\`, \`σ_i\` is its checkpoint-level standard deviation, and \`λ\` controls the penalty. Baseline selection uses \`λ = 0\`; stability-aware selection uses **0.5 (CLAM), 5.0 (DSMIL), and 2.0 (ABMIL)**.
+Here `μ_i` is mean or checkpoint-weighted mean early validation ROC AUC for candidate `i`, `σ_i` is its checkpoint-level standard deviation, and `λ` controls the penalty. Baseline selection uses `λ = 0`; stability-aware selection uses **0.5 (CLAM), 5.0 (DSMIL), and 2.0 (ABMIL)**.
 
 - **CLAM:** five early checkpoints are weighted equally.
 - **DSMIL:** only the last two of five early checkpoints have nonzero selection weights.
 - **ABMIL:** its separate candidate/continuation protocol uses the unweighted mean and population standard deviation of five early AUC measurements, with a stability penalty of 2.0.
 
-TIES-style merging resolves sign conflicts among parameter updates; architecture-specific trimming behavior differs (the CLAM and ABMIL procedures use a full keep fraction, while DSMIL uses a 0.5 keep fraction in the corresponding weighted-merging reconstruction). Selected checkpoints underwent **two effective continuation epochs** because the implementation runs \`range(1, num_epochs)\` with \`--num_epochs 3\`. Checkpoints were chosen by validation AUC before test evaluation.
+TIES-style merging resolves sign conflicts among parameter updates; architecture-specific trimming behavior differs (the CLAM and ABMIL procedures use a full keep fraction, while DSMIL uses a 0.5 keep fraction in the corresponding weighted-merging reconstruction). Selected checkpoints underwent **two effective continuation epochs** because the implementation runs `range(1, num_epochs)` with `--num_epochs 3`. Checkpoints were chosen by validation AUC before test evaluation.
 
 **Protocol warning:** CLAM and DSMIL belong to the original matched extension; ABMIL was implemented and evaluated separately. Cross-architecture held-out comparisons are **descriptive**, not fully controlled architecture benchmarks.
 
@@ -72,23 +72,23 @@ For each architecture and seed, the same three baseline-selected candidates were
 
 1. **Equal-weight TIES reference**.
 2. **AUC-weighted TIES:** normalize candidate mean validation AUC scores with softmax.
-3. **Stability-weighted TIES:** normalize \`μ − λσ\` scores with softmax.
+3. **Stability-weighted TIES:** normalize `μ − λσ` scores with softmax.
 
 The weighting experiments used a fixed exploratory softmax temperature of **0.02**, preserved candidates and architecture-specific merge settings within each comparison, and tested the resulting model variants on the **54-slide validation set only**. No held-out test benefit is claimed for these two new weighted methods.
 
-Sources: [\`prepare_abmil_weighted_fusions.py\`](prepare_abmil_weighted_fusions.py), [\`prepare_other_weighted_fusions.py\`](prepare_other_weighted_fusions.py), [\`final_results/weighted_fusion_validation_results.csv\`](final_results/weighted_fusion_validation_results.csv).
+Sources: [`prepare_abmil_weighted_fusions.py`](prepare_abmil_weighted_fusions.py), [`prepare_other_weighted_fusions.py`](prepare_other_weighted_fusions.py), [`final_results/weighted_fusion_validation_results.csv`](final_results/weighted_fusion_validation_results.csv).
 
 ### 4. Experiment A: cross-architecture probability ensembles — validation only
 
 Instead of merging parameters, this experiment averaged the prediction probabilities of different architectures:
 
-- CLAM alone: \`p_CLAM\`
-- CLAM + ABMIL: \`(p_CLAM + p_ABMIL) / 2\`
-- CLAM + ABMIL + DSMIL: \`(p_CLAM + p_ABMIL + p_DSMIL) / 3\`
+- CLAM alone: `p_CLAM`
+- CLAM + ABMIL: `(p_CLAM + p_ABMIL) / 2`
+- CLAM + ABMIL + DSMIL: `(p_CLAM + p_ABMIL + p_DSMIL) / 3`
 
 The same three seed IDs were evaluated for **standalone** and **baseline-fusion** checkpoint families: **18 method/family/seed AUC results**, all on the **54-slide validation set**. The ensemble uses fixed equal probabilities, not tuned weighting.
 
-Sources: [\`EXPERIMENT_A_README.md\`](EXPERIMENT_A_README.md), [\`experiment_a_ensemble.py\`](experiment_a_ensemble.py), [\`experiment_a_outputs/validation_summary.csv\`](experiment_a_outputs/validation_summary.csv).
+Sources: [`EXPERIMENT_A_README.md`](EXPERIMENT_A_README.md), [`experiment_a_ensemble.py`](experiment_a_ensemble.py), [`experiment_a_outputs/validation_summary.csv`](experiment_a_outputs/validation_summary.csv).
 
 ### 5. Experiment B: greedy model soups — validation only
 
@@ -96,7 +96,7 @@ For each architecture and seed, five existing checkpoints were evaluated on vali
 
 This produced **nine architecture/seed comparisons**: CLAM, ABMIL, and DSMIL × seeds 1–3.
 
-Sources: [\`experiment_b_greedy_soup.py\`](experiment_b_greedy_soup.py), [\`final_results/experiment_b_summary.csv\`](final_results/experiment_b_summary.csv), [\`experiment_b_outputs/\`](experiment_b_outputs/).
+Sources: [`experiment_b_greedy_soup.py`](experiment_b_greedy_soup.py), [`final_results/experiment_b_summary.csv`](final_results/experiment_b_summary.csv), [`experiment_b_outputs/`](experiment_b_outputs/).
 
 ## Results
 
@@ -116,11 +116,11 @@ Sources: [\`experiment_b_greedy_soup.py\`](experiment_b_greedy_soup.py), [\`fina
 | ABMIL | Baseline TIES | 0.6400 ± 0.1720 | 0.4597 | 0.6861 | 18:02 |
 | ABMIL | Stability-aware | 0.6398 ± 0.1717 | 0.4597 | 0.6861 | 17:27 |
 
-**Timing definition:** Mean recorded SLURM wall time for **shared candidate generation plus method-specific continuation**, averaged over the three seeds. Candidate-generation time is counted **once**, not once per merged method. These are *partial* workflow times; they exclude queueing, data preparation, offline checkpoint merging, final evaluation, and unrecorded overhead. CLAM/DSMIL timing provenance: [\`final_results/training_job_times.csv\`](final_results/training_job_times.csv), [\`timing_summary.csv\`](final_results/timing_summary.csv), [\`standalone_job_times.csv\`](final_results/standalone_job_times.csv), and [\`PROVENANCE.md\`](final_results/PROVENANCE.md). ABMIL candidate/continuation times were recovered from Pioneer SLURM accounting for candidate jobs **4315985–4315987** and continuation array **4316120**, with method assignment documented by [\`submit_abmil_continuation.slurm\`](submit_abmil_continuation.slurm).
+**Timing definition:** Mean recorded SLURM wall time for **shared candidate generation plus method-specific continuation**, averaged over the three seeds. Candidate-generation time is counted **once**, not once per merged method. These are *partial* workflow times; they exclude queueing, data preparation, offline checkpoint merging, final evaluation, and unrecorded overhead. CLAM/DSMIL timing provenance: [`final_results/training_job_times.csv`](final_results/training_job_times.csv), [`timing_summary.csv`](final_results/timing_summary.csv), [`standalone_job_times.csv`](final_results/standalone_job_times.csv), and [`PROVENANCE.md`](final_results/PROVENANCE.md). ABMIL candidate/continuation times were recovered from Pioneer SLURM accounting for candidate jobs **4315985–4315987** and continuation array **4316120**, with method assignment documented by [`submit_abmil_continuation.slurm`](submit_abmil_continuation.slurm).
 
 CLAM's lower observed cross-seed SD was largely caused by **a decrease in its best-performing seed**, rather than an improvement in its worst seed. None of the three architectures showed a consistent simultaneous gain in mean held-out AUC and across-seed stability relative to baseline TIES.
 
-Sources: [\`final_results/three_way_summary.csv\`](final_results/three_way_summary.csv), [\`final_results/abmil_three_way_summary.csv\`](final_results/abmil_three_way_summary.csv), and the [consolidated Table 1](paper_tables/table_01_heldout_performance.csv).
+Sources: [`final_results/three_way_summary.csv`](final_results/three_way_summary.csv), [`final_results/abmil_three_way_summary.csv`](final_results/abmil_three_way_summary.csv), and the [consolidated Table 1](paper_tables/table_01_heldout_performance.csv).
 
 ### Weighted TIES-style fusion — validation only (54 slides)
 
@@ -132,7 +132,7 @@ Sources: [\`final_results/three_way_summary.csv\`](final_results/three_way_summa
 
 ABMIL's stability-weighted result improved mean **validation** AUC by **0.00710** over the equal-weight reference and reduced observed sample SD from **0.04731 to 0.03844**. This was **not evaluated on the held-out test set**.
 
-Sources: [\`final_results/weighted_fusion_validation_summary.csv\`](final_results/weighted_fusion_validation_summary.csv), [\`final_results/weighted_fusion_vs_baseline_validation.csv\`](final_results/weighted_fusion_vs_baseline_validation.csv).
+Sources: [`final_results/weighted_fusion_validation_summary.csv`](final_results/weighted_fusion_validation_summary.csv), [`final_results/weighted_fusion_vs_baseline_validation.csv`](final_results/weighted_fusion_vs_baseline_validation.csv).
 
 ### Cross-architecture ensemble — validation only (54 slides)
 
@@ -143,17 +143,17 @@ Sources: [\`final_results/weighted_fusion_validation_summary.csv\`](final_result
 
 In both checkpoint families, CLAM alone had higher mean validation AUC than either equal-probability multi-architecture combination.
 
-Source: [\`experiment_a_outputs/validation_summary.csv\`](experiment_a_outputs/validation_summary.csv).
+Source: [`experiment_a_outputs/validation_summary.csv`](experiment_a_outputs/validation_summary.csv).
 
 ### Greedy model soup — validation only (54 slides)
 
 Only **CLAM, seed 1** accepted additional candidate checkpoints: AUC increased from **0.79403 to 0.79688** (**+0.00284**) with **three selected candidates**. All other eight architecture/seed runs retained the best single candidate; no improvement was observed. This gain is measured on the same validation set used to select the soup.
 
-Source: [\`final_results/experiment_b_summary.csv\`](final_results/experiment_b_summary.csv).
+Source: [`final_results/experiment_b_summary.csv`](final_results/experiment_b_summary.csv).
 
 ## Consolidated paper tables
 
-These four CSVs were generated from existing results and cross-checked against published means/SDs by [\`consolidate_paper_tables.py\`](consolidate_paper_tables.py):
+These four CSVs were generated from existing results and cross-checked against published means/SDs by [`consolidate_paper_tables.py`](consolidate_paper_tables.py):
 
 | Table | File | Coverage |
 |---|---|---|
@@ -174,7 +174,7 @@ These four CSVs were generated from existing results and cross-checked against p
 - [Figure 6: greedy model soups, validation only](paper_figures/exports/figure_06_experiment_b_greedy_soups.png)
 - [Figure 7: weighted-fusion validation comparison](paper_figures/exports/figure_07_weighted_fusion_validation.png)
 
-The original six-figure index in [\`paper_figures/README.md\`](paper_figures/README.md) and [\`PAPER_FIGURES.md\`](PAPER_FIGURES.md) is a **historical snapshot**; this root README links the newer ABMIL-inclusive Figure 2 and added weighted-fusion Figure 7. Figure labels in the final PDF report may be ordered differently from these repository asset names. Captions and generation scripts are in [\`paper_figures/\`](paper_figures/).
+The original six-figure index in [`paper_figures/README.md`](paper_figures/README.md) and [`PAPER_FIGURES.md`](PAPER_FIGURES.md) is a **historical snapshot**; this root README links the newer ABMIL-inclusive Figure 2 and added weighted-fusion Figure 7. Figure labels in the final PDF report may be ordered differently from these repository asset names. Captions and generation scripts are in [`paper_figures/`](paper_figures/).
 
 ![Held-out performance across three MIL architectures](paper_figures/exports/figure_02_heldout_methods_with_abmil.png)
 
@@ -184,17 +184,17 @@ The original six-figure index in [\`paper_figures/README.md\`](paper_figures/REA
 
 | Location | Purpose |
 |---|---|
-| [\`feature_extract.py\`](feature_extract.py), [\`con_H5-cv.py\`](con_H5-cv.py), [\`Dataset_verify.py\`](Dataset_verify.py) | Original feature download, conversion, and slide/split verification |
-| [\`train_candidates_clam.py\`](train_candidates_clam.py), [\`train_candidates_dsmil.py\`](train_candidates_dsmil.py), [\`test_candidates_abmil.slurm\`](test_candidates_abmil.slurm) | Generate candidate checkpoints and early validation histories |
-| [\`train_repro_clam.py\`](train_repro_clam.py), [\`train_repro_dsmil.py\`](train_repro_dsmil.py), [\`train_stability_clam.py\`](train_stability_clam.py), [\`train_stability_dsmil.py\`](train_stability_dsmil.py) | Original CLAM/DSMIL baseline and stability-oriented model selection |
-| [\`train_fusion_clam.py\`](train_fusion_clam.py), [\`train_fusion_dsmil.py\`](train_fusion_dsmil.py), [\`standalone_comparison.py\`](standalone_comparison.py) | Continuation training and matched standalone comparison |
-| [\`prepare_abmil_fusions.py\`](prepare_abmil_fusions.py), [\`submit_abmil_continuation.slurm\`](submit_abmil_continuation.slurm), [\`evaluate_abmil_heldout.py\`](evaluate_abmil_heldout.py) | Separate ABMIL three-method continuation and held-out evaluation |
-| [\`prepare_abmil_weighted_fusions.py\`](prepare_abmil_weighted_fusions.py), [\`prepare_other_weighted_fusions.py\`](prepare_other_weighted_fusions.py), [\`train_abmil_weighted_fusions.slurm\`](train_abmil_weighted_fusions.slurm) | Controlled weighted TIES fusion experiments |
-| [\`experiment_a_ensemble.py\`](experiment_a_ensemble.py), [\`experiment_b_greedy_soup.py\`](experiment_b_greedy_soup.py) | Validation-only alternative fusion experiments |
-| [\`heldout_evaluation/\`](heldout_evaluation/) | Per-run held-out test AUCs and ABMIL prediction scores |
-| [\`experiment_a_outputs/\`](experiment_a_outputs/), [\`experiment_b_outputs/\`](experiment_b_outputs/) | Validation result tables, manifests, and traces (no model weights) |
-| [\`final_results/\`](final_results/), [\`paper_tables/\`](paper_tables/), [\`paper_figures/\`](paper_figures/) | Summaries, timing records, consolidated tables, and figures |
-| [\`report/Project2_Manuscript_Draft.md\`](report/Project2_Manuscript_Draft.md) | Archived draft; **not necessarily the latest submitted PDF** |
+| [`feature_extract.py`](feature_extract.py), [`con_H5-cv.py`](con_H5-cv.py), [`Dataset_verify.py`](Dataset_verify.py) | Original feature download, conversion, and slide/split verification |
+| [`train_candidates_clam.py`](train_candidates_clam.py), [`train_candidates_dsmil.py`](train_candidates_dsmil.py), [`test_candidates_abmil.slurm`](test_candidates_abmil.slurm) | Generate candidate checkpoints and early validation histories |
+| [`train_repro_clam.py`](train_repro_clam.py), [`train_repro_dsmil.py`](train_repro_dsmil.py), [`train_stability_clam.py`](train_stability_clam.py), [`train_stability_dsmil.py`](train_stability_dsmil.py) | Original CLAM/DSMIL baseline and stability-oriented model selection |
+| [`train_fusion_clam.py`](train_fusion_clam.py), [`train_fusion_dsmil.py`](train_fusion_dsmil.py), [`standalone_comparison.py`](standalone_comparison.py) | Continuation training and matched standalone comparison |
+| [`prepare_abmil_fusions.py`](prepare_abmil_fusions.py), [`submit_abmil_continuation.slurm`](submit_abmil_continuation.slurm), [`evaluate_abmil_heldout.py`](evaluate_abmil_heldout.py) | Separate ABMIL three-method continuation and held-out evaluation |
+| [`prepare_abmil_weighted_fusions.py`](prepare_abmil_weighted_fusions.py), [`prepare_other_weighted_fusions.py`](prepare_other_weighted_fusions.py), [`train_abmil_weighted_fusions.slurm`](train_abmil_weighted_fusions.slurm) | Controlled weighted TIES fusion experiments |
+| [`experiment_a_ensemble.py`](experiment_a_ensemble.py), [`experiment_b_greedy_soup.py`](experiment_b_greedy_soup.py) | Validation-only alternative fusion experiments |
+| [`heldout_evaluation/`](heldout_evaluation/) | Per-run held-out test AUCs and ABMIL prediction scores |
+| [`experiment_a_outputs/`](experiment_a_outputs/), [`experiment_b_outputs/`](experiment_b_outputs/) | Validation result tables, manifests, and traces (no model weights) |
+| [`final_results/`](final_results/), [`paper_tables/`](paper_tables/), [`paper_figures/`](paper_figures/) | Summaries, timing records, consolidated tables, and figures |
+| [`report/Project2_Manuscript_Draft.md`](report/Project2_Manuscript_Draft.md) | Archived draft; **not necessarily the latest submitted PDF** |
 
 ## Reproducibility and verification
 
@@ -204,15 +204,15 @@ Experiments ran using Python/PyTorch on the **Case Western Reserve University Pi
 
 **Existing result verification (CPU, without new model training):**
 
-\`\`\`bash
+```bash
 python3 verify_published_results.py
 python3 verify_project2_additions.py
 python3 verify_three_way.py
-\`\`\`
+```
 
-These commands verify committed consistency for the original CLAM/DSMIL records. ABMIL's held-out predictions were separately checked against reported AUCs using [\`verify_and_summarize_abmil.py\`](verify_and_summarize_abmil.py) on Pioneer; that script creates its summary and refuses to overwrite an existing summary. The four paper-table CSVs were generated using [\`consolidate_paper_tables.py\`](consolidate_paper_tables.py), which also refuses to overwrite existing outputs.
+These commands verify committed consistency for the original CLAM/DSMIL records. ABMIL's held-out predictions were separately checked against reported AUCs using [`verify_and_summarize_abmil.py`](verify_and_summarize_abmil.py) on Pioneer; that script creates its summary and refuses to overwrite an existing summary. The four paper-table CSVs were generated using [`consolidate_paper_tables.py`](consolidate_paper_tables.py), which also refuses to overwrite existing outputs.
 
-**Historical experiment submission scripts** include \`test_candidates.slurm\`, \`test_stability.slurm\`, \`reproducibility_fusion.slurm\`, \`submit_abmil_continuation.slurm\`, \`experiment_a_predict.slurm\`, \`experiment_b_greedy_soup.slurm\`, and the weighted-fusion SLURM wrappers. They reference existing archived checkpoints, assume the Pioneer directory layout, and often prevent overwriting outputs. **Do not resubmit completed jobs blindly.** For code-submission packaging, inspect [\`package_project2_code.sh\`](package_project2_code.sh) and the [course completion checklist](PROJECT2_COMPLETION.md).
+**Historical experiment submission scripts** include `test_candidates.slurm`, `test_stability.slurm`, `reproducibility_fusion.slurm`, `submit_abmil_continuation.slurm`, `experiment_a_predict.slurm`, `experiment_b_greedy_soup.slurm`, and the weighted-fusion SLURM wrappers. They reference existing archived checkpoints, assume the Pioneer directory layout, and often prevent overwriting outputs. **Do not resubmit completed jobs blindly.** For code-submission packaging, inspect [`package_project2_code.sh`](package_project2_code.sh) and the [course completion checklist](PROJECT2_COMPLETION.md).
 
 ## Limitations
 
